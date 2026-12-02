@@ -1,0 +1,782 @@
+#include <iostream>
+#include <opencv2/core.hpp>
+#include <opencv2/highgui.hpp>
+#include <opencv2/imgproc.hpp>
+#include "histo.h"
+
+/*Gyakorlo
+#include <opencv2/opencv.hpp>
+#include <iostream>
+#include <vector>
+#include <cstdlib>
+
+using namespace cv;
+using namespace std;
+
+void kinyeroResz() {
+        // 1. Feladat: Képkinyerő rész implementálása
+        
+            string kepElérésiÚt;
+                cout << "Add meg a szerkesztendő kép teljes elérési útvonalát: ";
+                    cin >> kepElérésiÚt;
+                    
+        Mat kep = imread(kepElérésiÚt);
+        
+            if (kep.empty()) {
+                        cout << "Nem sikerült megnyitni a képet!" << endl;
+                                return;
+            }
+            
+                // Képkorrekciós műveletek
+                    Mat korrigaltKep;
+                        cvtColor(kep, korrigaltKep, COLOR_BGR2GRAY);
+            equalizeHist(korrigaltKep, korrigaltKep);
+            
+                // Küszöbérték alkalmazása
+                    int kuszob;
+                        cout << "Adj meg egy küszöbértéket (0-255): ";
+                            cin >> kuszob;
+                                threshold(korrigaltKep, korrigaltKep, kuszob, 255, THRESH_BINARY);
+                                
+                                    // Színparaméterek beállítása
+                                        int hue, saturation, brightness;
+                                            cout << "Színezet (0-180): ";
+                                                cin >> hue;
+                                                    cout << "Színtelítettség (0-255): ";
+                                                        cin >> saturation;
+                                                            cout << "Világosság (0-255): ";
+                                                                cin >> brightness;
+                                                                
+                                                                    Mat hsvKep;
+                                                                        cvtColor(korrigaltKep, hsvKep, COLOR_BGR2HSV);
+                                                                        
+                                                                            for (int i = 0; i < hsvKep.rows; ++i) {
+                                                                                        for (int j = 0; j < hsvKep.cols; ++j) {
+                                                                                                        Vec3b& pix = hsvat<Vec3b>(i, j);
+                                                                                                                    pix[0] = hue;
+                                                                                                                                pix[1] = saturation;
+                                                                                                                                                            pix[2] = brightness;
+                                                                                                                        }
+                                                                                                            }
+                                                                                                            
+                                                                                                                cvtColor(hsvKep, korrigaltKep, COLOR_HSV2BGR);
+                                                                                                                
+                                                                                                                    // Kimenet mentése
+                                                                                                                        string mentesiUt;
+                                                                                                                            cout << "Add meg a mentés elérési útvonalát: ";
+                                                                                                                                cin >> mentesiUt;
+                                                                                                                                
+                                                                                                                                    imwrite(mentesiUt, korrigaltKep, {IMWRITE_JPEG_QUALITY, 92});
+                                                                                                                                    
+                                                                                                                                        cout << "A képet sikeresen elmentettük." << endl;
+}
+
+void manipulaciosResz() {
+        // 2. Feladat: Képmanipulációs rész implementálása
+        
+            string kepElérésiÚt;
+                cout << "Add meg a szerkesztendő kép teljes elérési útvonalát: ";
+    cin >> kepElérésiÚt;
+    
+        Mat kep = imread(kepElérésiÚt);
+        
+            if (kep.empty()) {
+                        cout << "Nem sikerült megnyitni a képet!" << endl;
+                                return;
+            }
+            
+                int kuszob;
+           cout << "Adj meg egy küszöbértéket (0-255): ";
+               cin >> kuszob;
+               
+                   Mat maszk;
+                       threshold(kep, maszk, kuszob, 255, THRESH_BINARY);
+                       
+                           // Feltételek ellenőrzése és indexek tárolása
+                               vector<Point> indexek;
+                                   for (int i = 0; i < kep.rows; ++i) {
+                                               for (int j = 0; j < kep.cols; ++j) {
+                                                               Vec3b pix = kep.at<Vec3b>(i, j);
+                                                                           if (pix[0] <= kuszob * 2 && pix[1] >= 50 && pix[1] <= 170pix[2] >= 100 && pix[2] <= 200) {
+                                              indexek.push_back(Point(i, j));
+                          }
+       }
+           }
+           
+               // Véletlenszerű törlés a maszkolt részek feléről
+                   for (int i = 0; i < indexek.size() / 2; ++i) {
+                               int randIndex = rand() % indexek.size();
+                                       kep.at<Vec3b>(indexek[randIndex]) = Vec3b(0, 0, 0);
+                   }
+                   
+                // Apróbb hibák eltüntetése
+                           int elemMeret;
+            cout << "Add meg a strukturális elem méretét: ";
+                cin >> elemMeret;
+                    Mat elem = getStructuringElement(MORPH_ELLIPSE, Size(elemMeret, elemMeret));
+                        morphologyEx(kep, kep, MORPH_CLOSE, elem);
+                        
+                // Háttérszín megadása
+                    int backgroundColor;
+                        cout << "Add meg a háttérszínt (0-255): ";
+                            cin >> backgroundColor;
+                                for (auto& p : indexek) {
+                                            kep.at<Vec3b>(p) = Vec3b(backgroundColor, backgroundColor, backgroundColor);
+                                }
+                                
+                                    // Kimenet mentése
+                                        string mentesiUt;
+                                            cout << "Add meg a mentés elérési útvonalát: ";
+                                                cin >> mentesiUt;
+                                                
+                                                    imwrite(mentesiUt, kep);
+                                                    
+                                                        cout << "A képet sikeresen elmentettük." << endl;
+}
+
+int main() {
+        int feladat;
+            cout << "Válassz feladatot (1 - Képkinyerő, 2 - Képmanipuláció): ";
+                cin >> feladat;
+                
+                    if (feladat == 1) {
+                                kinyeroResz();
+                    } else if (feladat == 2) {
+                                manipulaciosResz();
+                    } else {
+                                cout << "Érvénytelen választás." << endl;
+                    }
+                    
+                        return 0;
+}*/
+
+
+
+using namespace std;
+using namespace cv;
+
+void convert(const Mat img, Mat& lab) {
+
+	Mat imgf;
+	img.convertTo(imgf, CV_32FC3, 1 / 255.0);
+	cvtColor(imgf, lab, COLOR_BGR2Lab);
+}
+
+void mormota( cv::Mat fg, cv::Mat bg)
+{
+	Mat hsv, mask;
+	cvtColor(fg, hsv, COLOR_BGR2HSV);
+
+	inRange(hsv, Scalar(100, 0, 0), Scalar(130, 255, 255), mask);
+
+	mask = 255 - mask;
+
+	Rect r(0, bg.rows - fg.rows - 1,fg.cols, fg.rows);
+
+	fg.copyTo(bg(r), mask);
+
+	imshow("img", mask);
+	waitKey(0);
+
+/*	for (int i = 0; i < fg.rows; i++)
+	{
+		for (int j = 0; j < fg.cols; j++)
+		{
+			Vec3b c;
+			c = hsv.at<Vec3b>(i, j);
+			if (130 < c[0])
+			{
+				hsv.at < Vec3b>(i, j)[0] = 20;
+			}
+		}
+	}*/
+
+}
+
+void Tehen(cv::Mat fg)
+{
+	Mat hsv;
+	
+	cvtColor(fg, hsv, COLOR_BGR2HSV);
+
+	Mat_<Vec3b> hs = hsv;
+	for (auto& p : hs)
+	{
+		if(130<p[0])
+		{
+			p[0] = 20;
+		}
+	}
+	/*for (int i = 0; i < fg.rows; i++)
+	{
+		for (int j = 0; j < fg.cols; j++)
+		{
+			Vec3b c;
+			c = hsv.at<Vec3b>(i, j);
+			if (130 < c[0])
+			{
+				hsv.at < Vec3b>(i, j)[0] = 20;
+			}
+		}
+	}*/
+
+	cvtColor(hsv, fg, COLOR_HSV2BGR);
+}
+void narancs(const cv::Mat fg, cv::Mat& bg)
+{
+	bg = Mat::zeros(fg.size(), fg.type());
+	bool nincsKep = bg.empty();
+	
+	Mat hsv;
+	cvtColor(fg, hsv, COLOR_BGR2HSV);
+	Mat mask;
+
+	inRange(hsv, Scalar(0, 0, 0), Scalar(30, 255, 255), mask);
+
+	fg.copyTo(bg, mask);
+	/*for (int i = 0; i < fg.rows; i++)
+	{
+		for (int j = 0; j < fg.cols; j++)
+		{
+			Vec3b c;
+			c = hsv.at<Vec3b>(i, j);
+			if (c[0]<30)
+			{
+				bg.at < Vec3b>(i, j) = fg.at<Vec3b>(i,j);
+			}
+		}
+	}*/
+}
+
+double totaldiff(const Mat elab,const Mat lab)
+{
+	Mat diff = elab - lab;
+	Mat diff2 = diff.mul(diff);
+	vector<Mat>chs;
+	split(diff2, chs);
+	Mat E;
+	sqrt(chs[0] + chs[1] + chs[2],E);
+
+	return mean(E)[0];
+}
+
+int calcThreshold(const Mat img,float ratio=0.1f)
+{
+	Mat histo;
+	Histo::calcHistoC1(img, histo);
+	int numPixels = img.rows * img.cols * ratio;
+
+	float s = 0;
+	for (int th = 0; th <= 255; th++)
+	{
+		s += histo.at<float>(th);
+		if (s>=numPixels)
+		{
+			return th;
+		}
+	}
+
+	return -1;
+}
+int main() {
+
+
+
+	//erkeseles
+	/*Mat_<uchar> img = imread("graycat.jpg", IMREAD_GRAYSCALE);
+
+	imshow("eredeti", img);
+
+	Mat_<uchar>dest = Mat::zeros(img.size(), CV_8UC1);
+
+	for (int i = 0; i < img.rows-1; i++)
+	{
+		for (int j = 0; j < img.cols-1; j++)
+		{
+			dest(i, j) =abs( img(i, j) - img(i + 1,j + 1))+ abs(img(i-1,j+1)-img(i+1,j));
+		}
+	}
+
+	imshow("grad", dest);*/
+
+	/*Mat_<uchar> img = imread("graycat.jpg", IMREAD_GRAYSCALE);
+
+	imshow("eredeti", img);
+
+	Mat grad1, grad2;
+	Sobel(img, grad1, CV_32F, 1, 0); //x iranyu radiensnel a fuggolege dolgok jottek jobban ki
+	Sobel(img, grad2, CV_32F, 0, 1);// y irany az meg a vizszintes iranyba
+
+
+	
+
+	Mat grad = cv::abs(grad1) + abs(grad2);
+
+	Mat grad3;
+	
+	cv::sqrt( grad1.mul(grad1) + grad2.mul(grad2),grad3);
+
+	Mat dest;
+	convertScaleAbs(grad3, dest);
+
+
+
+	imshow("grad1", grad1 * 255);
+	
+	imshow("grad2", grad2 * 255);// *255 noveljuk az ertekkeket
+
+	imshow("grad", grad * 255);
+
+	imshow("grad pontos", dest);
+
+	Mat dest2;
+
+	threshold(dest, dest2, 30, 255, THRESH_BINARY);
+
+	imshow("el", dest2);*/
+	
+	/*//Canny cucc
+	Mat_<uchar> img = imread("go2.png", IMREAD_GRAYSCALE);
+
+	imshow("eredeti", img);
+	 
+	Mat dest;
+	Canny(img, dest, 50, 160);
+
+	imshow("el", dest);*/
+
+
+	//Canny cucc
+	Mat_<uchar> img = imread("go2.png", IMREAD_GRAYSCALE);
+
+	imshow("eredeti", img);
+	 
+	//Mat dest;
+	//Canny(img, dest, 50, 160);
+
+	vector<Vec3f> circles;  //Vec3f --> 3 float erteket tarolunk el
+	HoughCircles(img, circles, HOUGH_GRADIENT, 2, 10, 80, 50, 0, 0);
+	
+	std::cout << circles.size() << std::endl;
+
+	Mat dest;
+	cvtColor(img, dest, COLOR_GRAY2BGR);
+
+	for (Vec3f c: circles)
+	{
+
+		if (img.at<uchar>(c[1],c[0])>128)
+		{
+			circle(dest, Point(c[0], c[1]), c[2], Scalar(255, 0, 0), 2);
+		}
+		else
+		{
+			circle(dest, Point(c[0], c[1]), c[2], Scalar(0, 0, 255), 2);
+		}
+		
+	}
+
+	imshow("korok", dest);
+	waitKey();
+	
+	
+	
+	
+	
+	/*	//morflogia
+	Mat img = imread("grayvat.jpg", IMREAD_COLOR);
+	imshow("eredeti", img);
+
+	Mat se = getStructuringElement(MORPH_ELLIPSE, Size(5, 5));
+	Mat img2;
+
+	erode(img, img2, se);
+	imshow("erozio", img2);
+
+	dilate(img, img2, se);*/
+
+	
+
+	/*//morfologia okt31
+
+	Mat img = imread("annotalt_sejt.png", IMREAD_COLOR);
+
+	vector<Mat>chs;
+	split(img, chs);
+
+	imshow("chs2", chs[2]);
+
+	//kuszoboles szetbontas
+
+	Mat mask;
+	threshold(img, mask, 254, 255, THRESH_BINARY); //mask egycsatornas fekete feher
+
+	Mat se = getStructuringElement(MORPH_CROSS, Size(3, 3));
+	Mat dest;
+
+	morphologyEx(mask, dest, MORPH_HITMISS, se); //marad egycsatornas a kep 
+
+	// latni: imshow("mask", dest);
+	// 
+	vector<Point>pts;
+
+	for (int i = 0; i < img.rows; i++)
+	{
+		for (int j = 0; j < img.cols; j++)
+		{
+			if (dest.at<uchar>(i,j))//egy pontoto hogy erunk el ha egy csatornas akkor igy matrixoknal
+			{
+				pts.push_back(Point(j, i)); //meg kell legyen forditva itten az i es j geometriai obiektumoknal
+			}
+		}
+	}
+
+	Mat img2 = img.clone();
+
+	for (auto p : pts) {
+		drawMarker(img2, p, Scalar(0, 255, 255), MARKER_DIAMOND, 10, 2); //kirajzolas
+	}
+
+	imshow("jelolesek", img2);
+
+	//kuszoboles vege
+	waitKey();*/
+
+	/*Mat se = getStructuringElement(MORPH_CROSS, Size(15, 15));
+	Mat mask, eroded, dilated, dest;
+
+	threshold(img, mask, 100, 255, THRESH_BINARY_INV);
+	medianBlur(mask, mask, 3);
+	imshow("kuszobolt", mask);
+
+	int size = 70;
+	cv::copyMakeBorder(mask, mask, size, size, size, size, BORDER_CONSTANT, 0);
+
+
+
+	dilate(mask, dilated, se);
+	imshow("dilated", dilated);
+	erode(dilated, dest, se);
+
+	Rect rect(size, size, img.cols, img.rows);
+
+	Mat dest4 = dest(rect).clone();
+
+	imshow("eredmeny",dest);
+
+	Mat dest;
+	morphologyEx(mask, dest, MORPH_CLOSE, se, cv::Point(-1, -1), 1, BORDER_CONSTANT, 0);//valamelyik oldalra tobb legyen a kiterjedese mint a tobbi oldlara
+	
+*/
+
+	/*Mat img = imread("dog.jpg", IMREAD_GRAYSCALE);
+	
+	//morfologia
+
+	Mat se = getStructuringElement(MORPH_CROSS, Size(15, 15));
+	Mat mask, eroded, dilated;
+
+	threshold(img, mask, 100, 255, THRESH_BINARY_INV); //ha az eloter sotetebb mint a hatter akkor  THRESH_BINARY_INV
+	medianBlur(mask, mask, 3);//ha dilataljuk a kepet  a delutalunk abbol vonunk ki
+	imshow("kuszobolt", mask);
+
+	erode(mask, eroded, se);
+	Mat edges = mask - eroded;
+	imshow("korvonal", edges);
+
+	dilate(mask, dilated, se);
+	Mat edges2 = dilated - mask;
+	imshow("korvonal2", edges2);
+
+	imshow("kul", edges != edges2);
+
+
+
+	//Mat eroded;
+	//erode(mask, eroded, se);
+
+	//Mat dest;
+	//dilate(eroded, dest, se);
+	//imshow("helyreallitas", dest);*/
+
+
+
+
+	//morphologyEx(img, dest, MORPH_TOPHAT, se);
+
+	//imshow("eredeti", img);
+	//imshow("eredmeny", dest);
+
+/*	Mat img = imread("galaxy.jpg", IMREAD_GRAYSCALE);
+
+	//morfologia
+
+	Mat se = getStructuringElement(MORPH_RECT, Size(5, 5)),dest;
+
+	morphologyEx(img, dest, MORPH_TOPHAT, se);
+
+	imshow("eredeti", img);
+	imshow("eredmeny", dest);
+*/
+	/*Mat img = imread("galaxy.jpg", IMREAD_GRAYSCALE);
+	Mat dest;
+	imshow("img", img);
+	int c = 0, s = 20;
+
+	createTrackbar("c:", "img", &c, 100);
+	createTrackbar("size:", "img", &s, 50);
+
+	while (waitKey(1)!='q')
+	{
+		int size = max(2 * s + 1, 3);
+		adaptiveThreshold(img, dest, 255, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY, size, c);
+		imshow("img", dest);
+	}*/
+
+	
+
+
+	/*int th = calcThreshold(img, 0.1f);
+	if (th!=-1)
+	{
+		cout << threshold(img, dest, th, 255, THRESH_BINARY_INV);
+	}
+	else
+	{
+		cout << "[ 0,1 ] tartalom";
+	}
+
+	cout << threshold(img, dest, 0, 255, THRESH_OTSU| THRESH_BINARY_INV);
+	imshow("mask", dest);*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	/*VideoCapture cap;
+	cap.open("sas.avi");
+
+	if (!cap.isOpened())
+	{
+		cout << "baj van" << endl;
+		return -1;
+	}
+	Mat img, gray, egmask, dest;
+
+	while (1)
+	{
+		cap >> img;
+		if (img.empty())
+		{
+			break;
+		}
+
+		cvtColor(img,gray,COLOR_BGR2GRAY);
+
+		inRange(gray,100,155,egmask);
+		dest = img.clone();
+		dest.setTo(Scalar(0, 0, 0), egmask);
+		imshow("lejatszo", dest);
+		waitKey(5);
+	}
+*/
+
+
+	/*vector<Mat> chs;
+	split(img,chs);
+
+	imshow("R", chs[2]);
+	imshow("G", chs[1]);
+	imshow("B", chs[0]);
+
+	Mat dest;
+	threshold(chs[0], dest, 120, 255, THRESH_BINARY);
+	imshow("zajos", dest);
+	
+	*/
+
+
+	/*imshow("etalon", etalon);
+	moveWindow("etalon", 400, 100);
+	convert(etalon, elab);
+	
+	for (int i = 1; i < 8; i++)
+	{
+		Mat  img = imread("fa_"+ to_string(i)+".png", IMREAD_COLOR);
+		Mat lab;
+		convert(img, lab);
+
+		string name = to_string(i);
+
+		imshow(name,img);
+		moveWindow(name,800,100+80*i);
+		double d = totaldiff(elab, lab);
+
+		cout << i << "  " << endl;
+	}*/
+
+
+
+
+	//resize(bg, bg, fg.size());
+
+	
+
+
+	
+	waitKey();
+
+	return 0;
+}
+
+/*Mat  img = imread("KossuthSquare/SnapShot-20180731_173715.jpg", IMREAD_COLOR);
+
+	cv::imshow("img", img);
+
+	int num_frame = 0;
+	Mat acc = Mat::zeros(img.size(), CV_64FC3);
+	for (int i = 715; i <= 918; i++)
+	{
+		Mat img = imread("KossuthSquare/SnapShot-20180731_173" + to_string(i) + ".jpg");
+
+		if (!img.empty())
+		{
+			//accumulate(img, acc);
+			acc += img;
+			num_frame++;
+			imshow("Kossuth", img);
+		}
+
+		waitKey(5);
+	}
+
+	acc /= num_frame;
+
+	Mat dest;
+	acc.convertTo(dest, CV_8UC3);
+	imshow("Kossuth", dest);*/
+/*
+
+	string menu = "tool";
+	cv::namedWindow(menu, WINDOW_NORMAL);
+	cv::resizeWindow(menu, Size(500, 50));
+	int radius = 1, sigma = 1;
+	createTrackbar("radius", menu, &radius, 25);
+	createTrackbar("sigma", menu, &sigma, 25);
+int size = max(2 * radius + 1, 3);
+		Size size2(size, size);
+		blur(img, blur_img, size2);
+
+		GaussianBlur(img, gauss_img, size2, sigma);
+		imshow("gauss", gauss_img);
+
+		medianBlur(img, median_img, size);
+		imshow("median", median_img);
+
+		bilateralFilter(img, bilat_img, 5, sigma * 10, 2 * radius + 3);
+		imshow("bilareal", bilat_img);*/
+
+/*int main()
+{
+
+
+
+
+	/*Mat C(400, 600, CV_8UC3);
+	C.setTo(Scalar(0,0,255));
+
+	Rect r(0, 0,C.cols,C.rows/2);
+	C(r).setTo(Scalar(0, 255, 255));
+	//imshow("kiskep", C(r));
+	imshow("alap", C);
+	waitKey();
+
+
+Mat img = imread("kurama.jpg", IMREAD_GRAYSCALE);
+
+imshow("kep", img);
+Mat bg = imread("background.jpg", IMREAD_GRAYSCALE);
+
+
+Mat dest = img + 50;
+
+
+
+
+imshow("kiskep", dest);
+imshow("hatter", bg);
+
+waitKey();
+return 0;
+}*/
+/*Histo::showHisto(img, "eredeti", 1);
+
+	Mat hsv;
+	cvtColor(img, hsv, COLOR_BGR2Lab);
+
+	vector<Mat> chs;
+	split(img, chs);
+
+
+
+	//equalizeHist(chs[0], chs[0]);
+	//equalizeHist(chs[1], chs[1]);
+	equalizeHist(chs[2], chs[2]);
+
+
+	/*double ah, fh;
+
+	fh = 30;
+
+	minMaxLoc(img, &ah, &fh);*/
+/*
+Mat dest;
+merge(chs, dest);
+
+cvtColor(dest, dest, COLOR_Lab2RGB);
+
+imshow("dest", dest);
+
+Histo::showHisto(dest, "eredeti", 1);
+*/
+/*
+Mat img1(200, 50, CV_8UC1);
+
+	imshow("img1", img1);
+//szines kep
+	Mat img2(50, 200, CV_8UC1);
+	img2.setTo(Scalar(255, 0, 0));
+
+	imshow("img2", img2);
+	//tiszta feher
+	Mat img3 = Mat::zeros(20, 40, CV_8UC1);
+	img3.setTo(Scalar(255));
+		imshow("img3", img3);
+
+	//kiszinezos 99 sor 121oszlop
+	Mat img5(99, 121, CV_8UC1);
+	//pirosra szineztunk
+	img5.setTo(Scalar(0, 0, 255));
+
+	imshow("img5", img5);
+	cv::waitKey();*/
